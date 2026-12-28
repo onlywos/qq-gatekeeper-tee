@@ -1,0 +1,30 @@
+#!/sbin/sh
+# QQ Gatekeeper TEE Fix - flash lewat recovery (OrangeFox/TWRP)
+# Oppo A12 GSI: symlink gatekeeper 64-bit permanen di vendor +
+# folder Trustonic mcRegistry di data.
+OUTFD=$2
+ui_print() { echo -e "ui_print $1\nui_print" > /proc/self/fd/$OUTFD; }
+
+ui_print "QQ Gatekeeper TEE Fix"
+ui_print "Mount vendor + data..."
+mount /vendor 2>/dev/null
+mount /data 2>/dev/null
+
+if [ ! -d /vendor/lib64/hw ]; then
+  ui_print "ERROR: /vendor/lib64/hw tidak ditemukan, batal."
+  exit 1
+fi
+
+ui_print "Buat symlink gatekeeper permanen..."
+ln -sf libMcGatekeeper.so /vendor/lib64/hw/gatekeeper.mt6765.so
+ln -sf libMcGatekeeper.so /vendor/lib64/hw/gatekeeper.oppo6765_19451.so
+
+ui_print "Buat folder Trustonic..."
+mkdir -p /data/vendor/mcRegistry/TbStorage
+chown -R 1000:1000 /data/vendor/mcRegistry
+chmod 700 /data/vendor/mcRegistry /data/vendor/mcRegistry/TbStorage
+
+ui_print "Selesai. Reboot system."
+ui_print "Kalau reboot balik ke recovery, bersihkan flag para:"
+ui_print "dd if=/dev/zero of=/dev/block/by-name/para bs=32 count=1"
+exit 0
